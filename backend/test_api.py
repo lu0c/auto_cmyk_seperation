@@ -138,6 +138,48 @@ class TestProcessEndpoint:
         
         assert response.status_code == 404
 
+    def test_process_can_rerun_completed_job(self, client, sample_image):
+        """测试已完成任务允许修改参数后重新处理"""
+        upload_response = client.post(
+            "/api/upload",
+            files={"file": ("test.jpg", sample_image, "image/jpeg")}
+        )
+        job_id = upload_response.json()["job_id"]
+
+        first_response = client.post(
+            "/api/process",
+            json={
+                "job_id": job_id,
+                "dpi": 300,
+                "lpi": 45,
+                "output_width_cm": 10,
+                "output_height_cm": 10,
+                "angles": {"C": 105, "M": 75, "Y": 90, "K": 45},
+                "shape": "circle",
+                "gcr": "medium"
+            }
+        )
+        assert first_response.status_code == 200
+
+        second_response = client.post(
+            "/api/process",
+            json={
+                "job_id": job_id,
+                "dpi": 300,
+                "lpi": 55,
+                "output_width_cm": 12,
+                "output_height_cm": 8,
+                "angles": {"C": 100, "M": 70, "Y": 85, "K": 40},
+                "shape": "ellipse",
+                "gcr": "heavy"
+            }
+        )
+
+        assert second_response.status_code == 200
+        data = second_response.json()
+        assert data["job_id"] == job_id
+        assert data["status"] == "completed"
+
 
 class TestStatusEndpoint:
     """状态端点测试"""

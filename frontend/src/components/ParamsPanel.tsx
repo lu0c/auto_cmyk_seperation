@@ -1,4 +1,4 @@
-import React from 'react';
+import type { FC } from 'react';
 import { ProcessingParams } from '../api/client';
 
 interface ParamsPanelProps {
@@ -28,7 +28,7 @@ const MESH_RECOMMENDATIONS: Record<number, string> = {
     65: '250-300 目',
 };
 
-export const ParamsPanel: React.FC<ParamsPanelProps> = ({
+export const ParamsPanel: FC<ParamsPanelProps> = ({
     params,
     onChange,
     disabled = false,

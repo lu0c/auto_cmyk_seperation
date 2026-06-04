@@ -1,4 +1,4 @@
-import React from 'react';
+import type { FC } from 'react';
 import { downloadFile } from '../api/client';
 
 interface DownloadPanelProps {
@@ -13,7 +13,7 @@ const CHANNELS = [
     { name: 'K', label: 'Black (黑色)', className: 'black' },
 ] as const;
 
-export const DownloadPanel: React.FC<DownloadPanelProps> = ({
+export const DownloadPanel: FC<DownloadPanelProps> = ({
     jobId,
     isCompleted,
 }) => {

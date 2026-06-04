@@ -4,6 +4,28 @@
 
 const API_BASE = '/api';
 
+async function parseApiResponse<T>(response: Response, fallbackMessage: string): Promise<T> {
+    const raw = await response.text();
+    const data = raw ? JSON.parse(raw) : null;
+
+    if (!response.ok) {
+        const detail =
+            data &&
+            typeof data === 'object' &&
+            'detail' in data &&
+            typeof data.detail === 'string'
+                ? data.detail
+                : `${fallbackMessage} (HTTP ${response.status})`;
+        throw new Error(detail);
+    }
+
+    if (!raw) {
+        throw new Error(`${fallbackMessage}：服务器返回了空响应`);
+    }
+
+    return data as T;
+}
+
 export interface UploadResponse {
     job_id: string;
     filename: string;
@@ -48,52 +70,63 @@ export interface StatusResponse {
 export async function uploadImage(file: File): Promise<UploadResponse> {
     const formData = new FormData();
     formData.append('file', file);
-
-    const response = await fetch(`${API_BASE}/upload`, {
-        method: 'POST',
-        body: formData,
-    });
-
-    if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.detail || '上传失败');
+    try {
+        const response = await fetch(`${API_BASE}/upload`, {
+            method: 'POST',
+            body: formData,
+        });
+        return await parseApiResponse<UploadResponse>(response, '上传失败');
+    } catch (error) {
+        if (error instanceof Error) {
+            if (error.name === 'SyntaxError') {
+                throw new Error('上传失败：服务器返回了无法解析的数据');
+            }
+            throw error;
+        }
+        throw new Error('上传失败');
     }
-
-    return response.json();
 }
 
 /**
  * 开始处理
  */
 export async function processImage(params: ProcessingParams): Promise<{ job_id: string; status: string }> {
-    const response = await fetch(`${API_BASE}/process`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(params),
-    });
-
-    if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.detail || '处理失败');
+    try {
+        const response = await fetch(`${API_BASE}/process`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(params),
+        });
+        return await parseApiResponse<{ job_id: string; status: string }>(response, '处理失败');
+    } catch (error) {
+        if (error instanceof Error) {
+            if (error.name === 'SyntaxError') {
+                throw new Error('处理失败：服务器返回了无法解析的数据');
+            }
+            throw error;
+        }
+        throw new Error('处理失败');
     }
-
-    return response.json();
 }
 
 /**
  * 查询状态
  */
 export async function getStatus(jobId: string): Promise<StatusResponse> {
-    const response = await fetch(`${API_BASE}/status/${jobId}`);
-
-    if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.detail || '查询失败');
+    try {
+        const response = await fetch(`${API_BASE}/status/${jobId}`);
+        return await parseApiResponse<StatusResponse>(response, '查询失败');
+    } catch (error) {
+        if (error instanceof Error) {
+            if (error.name === 'SyntaxError') {
+                throw new Error('查询失败：服务器返回了无法解析的数据');
+            }
+            throw error;
+        }
+        throw new Error('查询失败');
     }
-
-    return response.json();
 }
 
 /**

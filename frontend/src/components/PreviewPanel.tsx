@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, type CSSProperties, type FC } from 'react';
 
 interface PreviewPanelProps {
     jobId?: string;
     isCompleted: boolean;
+    version: number;
 }
 
 type Channel = 'C' | 'M' | 'Y' | 'K';
@@ -14,9 +15,10 @@ const CHANNELS: { id: Channel; label: string; color: string; className: string }
     { id: 'K', label: 'Black', color: '#231f20', className: 'black' },
 ];
 
-export const PreviewPanel: React.FC<PreviewPanelProps> = ({
+export const PreviewPanel: FC<PreviewPanelProps> = ({
     jobId,
     isCompleted,
+    version,
 }) => {
     // 选中的通道（多选）
     const [selectedChannels, setSelectedChannels] = useState<Set<Channel>>(
@@ -24,6 +26,13 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     );
     const [imageError, setImageError] = useState(false);
     const [imageKey, setImageKey] = useState(0); // 用于强制刷新图片
+
+    useEffect(() => {
+        if (isCompleted) {
+            setImageError(false);
+            setImageKey((prev) => prev + 1);
+        }
+    }, [isCompleted, jobId, version]);
 
     // 切换通道选择
     const toggleChannel = (channel: Channel) => {
@@ -94,7 +103,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
                         title={`${selectedChannels.has(channel.id) ? '隐藏' : '显示'} ${channel.label}`}
                         style={{
                             '--channel-color': channel.color
-                        } as React.CSSProperties}
+                        } as CSSProperties}
                     >
                         {channel.id}
                     </button>

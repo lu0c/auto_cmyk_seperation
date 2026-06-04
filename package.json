@@ -1,0 +1,7 @@
+{
+  "name": "auto-cmyk-seperation-dev",
+  "private": true,
+  "scripts": {
+    "dev": "./dev.sh"
+  }
+}

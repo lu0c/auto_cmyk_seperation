@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type ChangeEvent, type DragEvent, type FC } from 'react';
 
 interface ImageUploaderProps {
     onUpload: (file: File) => void;
@@ -6,7 +6,7 @@ interface ImageUploaderProps {
     disabled?: boolean;
 }
 
-export const ImageUploader: React.FC<ImageUploaderProps> = ({
+export const ImageUploader: FC<ImageUploaderProps> = ({
     onUpload,
     previewUrl,
     disabled = false,
@@ -14,19 +14,19 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     const [isDragOver, setIsDragOver] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
-    const handleDragOver = useCallback((e: React.DragEvent) => {
+    const handleDragOver = useCallback((e: DragEvent) => {
         e.preventDefault();
         if (!disabled) {
             setIsDragOver(true);
         }
     }, [disabled]);
 
-    const handleDragLeave = useCallback((e: React.DragEvent) => {
+    const handleDragLeave = useCallback((e: DragEvent) => {
         e.preventDefault();
         setIsDragOver(false);
     }, []);
 
-    const handleDrop = useCallback((e: React.DragEvent) => {
+    const handleDrop = useCallback((e: DragEvent) => {
         e.preventDefault();
         setIsDragOver(false);
 
@@ -44,7 +44,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         }
     }, [disabled]);
 
-    const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             onUpload(file);

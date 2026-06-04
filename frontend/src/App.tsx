@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import {
     uploadImage,
     processImage,
@@ -35,6 +35,7 @@ function App() {
     const [progress, setProgress] = useState(0);
     const [progressText, setProgressText] = useState('');
     const [error, setError] = useState<string | null>(null);
+    const [previewVersion, setPreviewVersion] = useState(0);
 
     // 处理上传
     const handleUpload = useCallback(async (file: File) => {
@@ -117,6 +118,8 @@ function App() {
                 ...params,
             });
 
+            setPreviewVersion((prev) => prev + 1);
+
             // 开始轮询状态
             pollStatus(jobId);
         } catch (err) {
@@ -135,6 +138,7 @@ function App() {
         setProgress(0);
         setProgressText('');
         setError(null);
+        setPreviewVersion(0);
     }, []);
 
     // 根据状态获取按钮文本
@@ -145,7 +149,7 @@ function App() {
             case 'processing':
                 return '正在处理...';
             case 'completed':
-                return '✓ 处理完成';
+                return '重新生成';
             default:
                 return '开始分色处理';
         }
@@ -191,23 +195,23 @@ function App() {
                     </div>
 
                     {/* 参数面板 */}
-                    <ParamsPanel
-                        params={{ job_id: jobId || '', ...params }}
-                        onChange={(newParams) => {
-                            const { job_id, ...rest } = newParams;
-                            setParams(rest);
-                        }}
-                        disabled={status === 'processing' || status === 'completed'}
-                    />
+                        <ParamsPanel
+                            params={{ job_id: jobId || '', ...params }}
+                            onChange={(newParams) => {
+                                const { job_id, ...rest } = newParams;
+                                setParams(rest);
+                            }}
+                            disabled={status === 'processing'}
+                        />
 
                     {/* 处理按钮 */}
-                    <button
-                        className="btn btn-primary btn-full"
-                        onClick={handleProcess}
-                        disabled={!jobId || status === 'uploading' || status === 'processing' || status === 'completed'}
-                        style={{ marginTop: '1.5rem' }}
-                    >
-                        {getButtonText()}
+                        <button
+                            className="btn btn-primary btn-full"
+                            onClick={handleProcess}
+                            disabled={!jobId || status === 'uploading' || status === 'processing'}
+                            style={{ marginTop: '1.5rem' }}
+                        >
+                            {getButtonText()}
                     </button>
 
                     {/* 进度条 */}
@@ -256,6 +260,7 @@ function App() {
                     <PreviewPanel
                         jobId={jobId}
                         isCompleted={status === 'completed'}
+                        version={previewVersion}
                     />
                     <DownloadPanel
                         jobId={jobId}

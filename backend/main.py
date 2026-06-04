@@ -45,6 +45,23 @@ app.add_middleware(
 jobs_status: dict[str, dict] = {}
 
 
+def clear_generated_files(job: dict) -> None:
+    """删除任务目录中的旧输出，保留原始上传文件。"""
+    original_path = Path(job['original_path'])
+    job_dir = original_path.parent
+
+    if not job_dir.exists():
+        return
+
+    for path in job_dir.iterdir():
+        if path == original_path:
+            continue
+        if path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+
+
 @app.get("/")
 async def root():
     """API 根路径"""
@@ -153,16 +170,16 @@ async def process_image(params: ProcessingParams):
             detail="任务正在处理中"
         )
     
-    if job['status'] == JobStatus.COMPLETED:
-        raise HTTPException(
-            status_code=400,
-            detail="任务已完成"
-        )
-    
+    # 清理上次处理结果，允许基于同一原图重复调整参数并重新生成
+    clear_generated_files(job)
+
     # 更新状态
     job['status'] = JobStatus.PROCESSING
     job['progress'] = 10
     job['current_step'] = 'loading_image'
+    job.pop('error', None)
+    job.pop('channels', None)
+    job.pop('previews', None)
     
     try:
         # 加载原始图像
